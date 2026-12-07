@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HonorRoll — Court of Honor &amp; Ceremony Planner</title>
+  <meta name="description" content="Plan Scouting Courts of Honor, track rank &amp; merit badge awards, auto-build Scout Shop badge shopping lists, MC scripts, and printable ceremony PDFs." />
+  <meta name="theme-color" content="#0f1e42" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HonorRoll" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f3f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+    }
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .mobile-bottom-bar {
+      padding-bottom: calc(10px + var(--safe-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#0f1e42] text-white sticky top-0 z-30 shadow-md border-b border-blue-950">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="app-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEAAQADASIAAhEBAxEB/8QAHQABAAEEAwEAAAAAAAAAAAAAAAcCAwUIAQYJBP/EAFMQAAEDAgMEBQMNDAkCBwAAAAEAAgMEBQYHEQgSITETQVFhcRQiMxUXMlJiY3JzgZGTlbMWIyhCVVaCobK00tMkJThTdZKiscJGwRhDREVllKP/xAAbAQEAAgMBAQAAAAAAAAAAAAAAAQYDBAUCB//EADgRAAIBAwIDBgMGBgIDAAAAAAABAgMEESExBRJxE0FRYYGRBiKxMjNSodHwFRYjQsHhFIJykvH/2gAMAwEAAhEDEQA/AN/kREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBEXDnBoJcQAOOpQHKKCcwtq3LbBVVNbrXLJiS4xEteyhe1tPG4cw6c8Ce5gcoGvO27jmoqHCz2Sw0MOvmh0UtS8eLi5oPzLp2/B7quuaMcLz0/wBmnUvqNN4by/I3vRefTds/NInj6i/Vx/mK4Ns3NA/kb6uP8xbS+Hbp+HuYf4rR8H7HoCi0CbtlZoHn6jfV5/mKsbZGZ3/w/wBXn+YvX8uXfl7nl8XoLufsb9ItCBti5mka/wBTfV5/mKsbYeZmn/s/1ef5in+W7zy9/wDRH8YoeD9jfRFoWdsLM0fkf6vP8xUO2xczR+R/q8/zFH8t3fl7/wCh/GKHg/Y33RaCHbIzOH5G+rz/ADFQ7bKzPHL1G+rz/MUfy5d+XuT/ABeh4P2N/kXn8dszNIfkX6uP8xW3bZ+aYPA2X6uP8xQ/h278vc9LitF9z9j0FRaH2fbex1TztF2slhrodfODYpad58HB7gPmU8ZfbV2W+NKmG33WSTDVwlIaxtc9rqd7jyDZxwB+GGrVr8HuqK5nHK8tf9manf0ajxnD89CeEXDXNc0OaQQRqCFyuYbgREQBERAEREAREQBERAERcE6BAcPe1jS5xAA4knqWhe0jtL1mKLrV4JwTWvgw9E4w1FXC4tdcnDgfOHEQg6gAez5nhoFN+1vmXNgnJn1FttQ6G43976XfYdHR0zRrM4dhILWfpnsXnM+V00pldpqfmHcrNwPh8ZL/AJFRZ8P1/Q5N/cPPZR9f0Lssr5n78jtT2dQ8Aqmq0OSuNPBWlHIehdBVxisgq6DoskTwy+0qtp4q23RV69iyGGSL7TrwVwO0Xzg9a+y30dVdbtS22hhdNV1UzIIYm83ve4NaPnIXtyUVlmPlbehbc7sVtxV6upKm23Opt1ZEYqmmlfBLGebXtcWuHzgr5SUU1Jc0XoTytPDOHcSrZ5KolW3HRecnuKKHK07mrjirLjxWORlRQ48VxFLJDJvxvIPX2HuI61yeAVtYmZEs6G0+zhtL1mFrpSYLxpWvmw7K4RQ1Mzi51tceAIJ4mHXgQfYcxw1C31Y9r2BzSCCNQRxBXjCyV0MolZpqOo9fcvRnZJzMmxvk6bHcqh01xsDmU2+86ukpnAmEk9ZbuuZ+gO1VbjlhFL/k01jx/X9Tr8PuHnspen6Gw6Lhp1Gq5VZOsEREAREQAckREA60REAVmZ260q8virJN2IqUDz621L/LcM9Ke0b5MNutkMbW68A6Qulcf1s+Za2s5aKbNrKQv2mLy7XlDSj/APBqhFp4q/2C5beml4IrtbWcm/Fl9pVbexWmlXNVvI1pF0Hgq2u1PFWgdeIVbVkTMbL7XaBXg1wY1zmkB3FpI4Hjpw7eKy2CqPCt1xjS2vGF5r7RQVLhE2so4GzbkhIDd8E8GnXTUa6cOGi2Hzjy9y3suALNRi63Gjhw1ReTmphgZJLO6R+8RIOALnSHXhyLj1Lg8U+Jbfh1zStqqbc33Jv28dcLC2ydC04VVu6c6kMYj5/vGhrFvaDVbWbPWGMl66WjxvQV97mvto8+oo6+WMspJSwgP3WsG832Ra7Xq4jUaLVFz2PLui3tzU7u9prp1a6da7NhnMa5YGwXdrZh+jj9UbnUMklq5/OZHGxujQG9Z1Ljx4cuBXj4ptby6suSyk1NvGM4TT0fN5Y8NRwidClcZuF8v55W2CV85rVlvTVtViauddorrcXExQU0jGtqHgAF265p0HIuOvX2lQJrqNVncQ49r8aYWt9FfaSMXChnMkdVD5rZGObo4FvUdQ08OHPksAySJj2dN0nRgjf6PTe3evTXhrpy1Xn4Us7uzsVTvpNzWmryklouXyx6nvjda3r3PNbJKPs23vnzyc6OLXOa0nd5kDl1cVaJW1GFctcr/WEuFbZr9crsMTiKIT1VMyKaAROJLGNGoDmyaE6kglo4kLWfEcVjo8Qz0WH66rraWEmN09TG2MucDod0Dq6tSsvDPiW24jc1bWkmnDxT/PwecrD10yeLrhNW2owrzxiXn+86d6MW4q0VySqCdBqu82c5HDz1K246Ko+KtuPFY2zKih54LZTYrv0tvz0qLRvkQ3G2zRub1F0ZbK0/Jo/51rS7iVOWyW8s2mbQfeKr7By0r9KVvUT8GbFDSpF+aPTCFwLQrq+KjfvRhfavnzLGEREAREQBE6kQBERADyWLuJ0iPgsosVcvRHwUx3Iex5q7VTt7aTvJ96pvsGqFgeCmbao/tKXn4qm+waoYbyX0Gz+4h0X0K/U+3Lqy613BXAdQrIKuNPWtpMwyRdB0VYPYvtw7YblinFdBhyzRxy3Cul6GBkkgjaXaE8XHgOAKmW37J2aFW5vlNTh2hB65K10hHyMYVpXfFrOyko3NVRb1w3rg90rOtWWacG0QrRVs1tu1Jc6eON81LMyojbKNWlzHBw1HWNQFlqzMPHF3ZdYL7eX3CmuQIninYN1h1Dg6MDTcIIHLh26rYS3bH8dDGKvGWYdPS07eL/I6URt0+MmcAP8AKsl+CJlZpLPVU+LLpDxDC83R+8Pct0hb8qrl1x3hd3VUqVN1px2xHbXO7xjXvR0qNleUIOMpckXvl/4W5AOB8sMd5h1Ajwnh6pq4NdH1sn3qmj+FK7zfkGp7lshY8kspckrHFjDOrEdBc65g34KFzSacvHENih9nUO16yA3tA5romMdsnFFfSm05cYcpsOUbRuR1dW1s87R7iMDoo/mconw5gXM/OzFlVcKSK44hr9f6Vc6+fSKLsa6V50b3Mb8gWWvV4heQc7mSoUe9J/N6y2XoYoQt6MsU12k+mnsbI3zJTKXO2yTYwyVxHQ2yvf589A0EU7XniWyQezp3d4Bb2A81rhjfK/HeXs7o8V4eqaSDXRlbH99ppPgyt835Doe5cYjwJmdkpiumuFZFcMPV/wD6W6UE+scnuWys4HvYePaFKeD9sXFVBTC1ZiYdpsR0bhuSVdKGwTub7uMjo5Pmaoo1OI2cFO1krij3Jv5vSWz9RKFvWfLVXZz/AC9iFo8xMc0dFabfary6iobZHuU9PA0bjtXFznSA675JcTx4dmiw1VUyVtxqa6VjGSVErpntjGjQ5xJOg6hqStqXSbJWaJMsVRT4Vuk3Es3ja37x9ydYXfIsdcdkaGujNXg/MCGpp3cW+WUwkBHxkLiD/lWK047wq0quVak6M5b5i1nXO6znXvZmrWN5XgoxnzxW2H/h7GsWunMqgnVTbctljM6je4Us1grgOXR1pjJ+R7AogxBZLlhnE9dh+8RMir6GUwzxxvEjWu0B4OHA8wrJacXs71uNtVUnvo9cdDmVbKtQWasGjHOKtOcqnHr1VvXmVutmOKOCdAps2UXabSdpPvNT9g5QiSddNVNeymfwkrT8TU/YOWrefcT6P6GenpOPVHpZbjrED3LJa6hYu2HWIeCyo5BfPpblgWwREUEhERAEREAREQA8libl6IrLHksTc/RHwUx3Iex5obVB02lLz8VS/YNUMA6hTLtVf2lr0PeqX7Bqhdp0V/tPuIdF9DgVF88ur+pfBXIJCtA6qsLaTMZIeR0hbtI4M/xJv7D1I+0vmDj6x54S2TD+Mbza7YLbSy+S0dSYmb7mu3j5vHU6DrUZZJHTaOwZ/iTf2HrtO0+/8Iyo1/JVH+y5VC7o063xBThUimuze+v9x1qU5Q4fJxePm/wRHcKu7XuXpb1dq64vP41ZUPmP+olSXkBlRTZk5qMo7pFI6w22Lyu4bhLekGukcIcORe7XXTjutdovpyVydOaNxrqu4XOS32W3OYyd0DQZpnuBIYzXg0aDUuIPMaDslHEFfDFdqnIXJF1PhuhpY3VeKsTySE+SRAeeXzE6lwbwJ1B1IY3d84hxnjFKlz8Ps9KqWr7oLxb8cPRLvaIsrKc0rit9jw735HYcfYi2YcGXIYboMtbNijELT0TLTZKESvD/AGr5AdNe0ec7tC+u2Y72jorHBTYPyDw7hGyMH9Hgu1Wyk3R8Bz49D+iur5W4UvN9pZrfkRC3BeFI3GCszAuNOJbteXA6P8mB9GzXXg3dA6zrqFKdLsvZUOearFIv+Lrg/jNWXu6zPdI7rO6wtA/WqZWr2lsuzuZOcl+JuT/9VKMY9G2/E60IVaj5qSSXlhfnht+yR1O5Y92jDZZqbGGQuHsXWWQf0mG0VTKsOHexr5NT+ivhwLijZixlc3YcrctrPhjEDndG+13qhETy/wBqyQnTXu809gXdqzZlyspz5RhIX7CFwbxjrbJdZmOYeo7ry4Hw4KKMz8MXi00jLdnhA3GWFXOENLj6304iu1ocTo01AHpGa+23geo66BRQr2lyuytpOEn+FuL9IuUoy6Jp+GT1OnVp/NVimvPD/PCa9miJ8+sq6fLrM99Na4ZG2G5R+VUG+S7o9DpJCXHnuHTTXjuubqo0oaq62aXpbRdK23vHJ1JUPhP+khbN2C4xvu8ORudEkGJLdUsbVYXxI2Q/0qMjzCyUHUOI4A6k6gsdr5pMZZyZSetrW0dbb7lJXWave+OEzgCaF7RvFjtODhpxDgByOoVz4PxilU5OH3jzUa0fdNeKfjjdPvTOReWM4c1zQ+x3rvj5Ha9m/H2O7xnVDZL9i+8XK2m31MnktZUmVu81o3T52p4eKj3OqQu2iMZEnX+sXfsNWe2aH6bQ1Pp+TKv9lq61nI7XaGxj/iLv2GpZ0adD4gqQpRSXZrbT+4mtKVTh0ZSefm/wdILuPFUOcuXH51QTorg2chAnRTXspnXaVtHxNT9g5Qg52pU27KJ/CWs496qfsHLVu3/Rn0f0MlJfPHqj0utnoh4LK9SxVs9EPBZUclQZbnfWxyiIvJIREQAIg5IgCIiAHksTc/RHwWWPJYm5+iPgpjuQ9jzM2qzptM3r4ql/d2qFQVM21afwm72PeqX93aoWBV9tH/Rh0X0OFUXzS6svAq5vKwHaqoHitlMxYJAyWkDNonBzj1XFv7D12fadfrtD1Dj12uj0/wArl0LLWubbs7MJVjnaNZdYAT2bzt3/AJKQNqOLo86KKqc/cbU2iEGQjgNySRhPycFVLiSh8QUpPvpy/J5OvTjzcOkl+JfQ7NkbierwJs55gYulj3YoZ2mjc7lJOIgwAdujnx6/KreEMIVN2s2EcqTUzR1+MtcV4urmHSV1C1xMMBd7rifhPBWdzyt9uw3slQ4csbQ23Qz0kQe38dpJcXk9Zc4bxPaV2rLZ8DdqnGrnaEUGHbTR0p9rF0bCdO7UBUurxBVYV+I01hylJr/ooxjno5c3VI7atHCVO2k9kl75b/JYNiKFlDarVTWy20sVJR0sTYYKeEbrImNGgaB2AKp9b3rBOuA09kvnkuHeqHKo28s7saGNEZqStJHsljLj5HcbbUW64U8VTSVMboZ4JW7zJGOGhaR2ELHSV/Pzl8klcPbLwqjTyjMqCxqat4rwpUUNoxblcJ5TPhJoxRhKscdZW0hcDNAHc/N5/CYSrudGI6vG+z1gbFcUZdFLOXVhaOEcxjLDr2AvY/TxC7zjt0cu05gwggeWWS50dR7qLo3HQ92pK69kxQ0GINlt+Hby0OoZairgc534rd5rg4HqLXHeB7QvoFLiCpU7fiE1lxlFv/tzRl7uPN1bK/K0c51LWLxlNe2GvyeOh0PZrdu7QEDuoW2r/ZautZxP3toLF5B53A/sNXaNmaAvzprKhrukZTWucdIOR3pI2A/LxXQ8yK1tdnPiuqaQWvuk4B+C7d/4q528uf4gqyXdTj+bycKrHl4bD/yf0OuEgdatudryXDjqVQSrVnByEjnVTbsoH8JmzfFVP2DlB7jqpt2TjrtNWYe81X2Dlr3T/oz6P6GSmvnj1R6aWz0Q8FlhyWJtnoh4LKjkqHLc7q2OURF5JCIiABERAEREAPJYm5+iPgsseSxNz9EfBTHch7HmNtXE/wDidvnxNL+7sUKh6mbavd+E9fPiqX93YoUDtRxV6tvuYdF9DiT+0+rL4cqw5fOHaHRVh3FbKZ4aPohrJKCup7hESH0szJ2nvY4OH+y2B2mqZl2seFcX0+joZBJTFw9rI1s0f+z1rs/iw6rYTD8rszNlaXDrHdJdLWzoomnmZYPPi/zRnc+VVL4if/GurS/f2YycZdJLGfQ7PC49tRrWy3ayuqPhw1crrmNsn4lwnU789ZZWs8lkPF0jIwJWN7yGte0d26uw4KxnT0WZGDMbPna234pscdgr5SeEVdT6NYHHq3t1unwl1TZ/xbaLR6q2Orq4qWtq546in6Yhol0aWloJ4bw4eb1glVYow3QYNutxsl7jmZl9iSoE0FVE0udZa4cWkdgHHT2zO9rlVrynCN5cWDjhNuUfNSiubl8WmlJLvw0dmhzO3pXKecLD8mm8Z6rKfXJtc+4d/wA6sSXHh7JQXhzNCrw9NT4XzJqI4pw0CgxEw71Hc4vxXl44NfppqTwPXoecksuLaiBs9PI2WJw1bJG4Oa4dxHBfP7y0q2kuWez2a2fR/trvLRbTp11mO/eu9dTsT7jz85fM+v1PNYGeuZBA6aolbFE0aukkcGtaO8ngFGeIsyKrEFRUYYy5mjqKvdIrL852lHbY/wAZ/SHg5wHLTgOrU8otLOrdSxBaLdvZdX+89xkr1KdBZlv3LvfQx2LMWxS5jYwxo2UOoML2V9mpJdfNfXVGrSGnrI3na/BWGxLXXDAWyjhvDFOXQV14a41LxwdGyQGV7e4lro2+G8rWF7BRYxutBh20smly/wAPVPT1lbIC116reZ8Qf9LNTzc1UbQGJ7TcnWyz0dbDVVlNPJUVAgIcIdW7oadOG8fa9QC+gWdOEry2sFHKTUpLwUYvl5vBttya7spFVruSoVbpvGVhebbWcdFhZ8sma2a4WWm14oxPVaNhjbHTh55bsYdM/wD4KBp619wuFTcJSS+pmfO7Xte4u/7qc77L63myzFY3norpdG9HI0cD0k3nSf5YwGqA2cGAK1/DrV1dXV+vsykox6RWM+pxeKR7GjRtnull9ZF0uVDnac1SXdio161a2zipHOuvM6KcNk3+05Zviar7Byg0lTfslknads3xNV9g5a9z9zPo/oZIL5l1R6c2z0Q8FlhyCxNs9CPBZUclRpbnaWxyiIvJIREQDqRByRAEREA6libp6I+Cyx5LE3P0TvBTHch7HmBtYnTafvg96pf3dqhEOU1bWjtNqG+D3mk/d2KEA5Xm1+5h0X0OPOOZPqfQHcFWCO1fOHKrUkrOY2i+SV3zKLGgwhj0QVc3R2+57sEryeEUgP3uT5CSD3O7lH4ce1UvAewgjmtPiFlC9t529XaS/b9DPaXErerGrDdEpYyy+iue0HHhixSM1uz21T4Wt18j3tXSajsAa547nALsOAb86kxpe8ocS3GDENq3n01M6q1eyQsOpi4nXtI0OrXMO6eSy2VdDWYTyJxHnPc+lrsR3mVuHcMxS+fJPM4iPfbrxPnADwhPapFv+y9SzZW2OyNuD6DEdrYZXXeJpcZZ3nfl39CCRv8AIg6jQacyF854nfU4QVpd1MxilBSS1U0sufjiLxHTfUs1nBubrUY6ttuOdHF/2+Gur9iOK3LzEVhpJ6LBVZRX7Dsji+TDOIHNO4feZXaNPcdWO7QTxXUJaCjskzjV4FzJwg882Wed8kBPudRpp8pXar3lfnRY7TV11zzUhhoaKF8zpd+UeY0aknzO7r1WEw5nBizC1FQjH1vuTqKtgFRQ3CBnRySMPWWghrxy4jRw1GoOq16E7ipSc6TjWffyuUZPqmuWTx5ZNuaoxmlLNNd3MlJL1zlL1wY+Kgor1MPJcC5l4wfzay7zvjgB90QNNPlC7hRZd4jvtFDRY1rKHD2HYyHswzh5zd6TumlGrR3nV7u4Hiuv4izhxZimkr4sAW65eSUUBqK24VDelkijHMhpJawd51J0OgGiztmyuzovVnpLhas1YZ6GthZMyQvl9i4agjzD29Wii4lc06UZ1HGi+7mcpSXRJcsXjyyIdi5tRzUXfypRT9c5a9cGNx/fjW4tsuUGF66nw9aw9lPUOp9WMjMh4R6g69YLtTq5zhvFdcwdgGK07Qb8LX57D6lvdUsie3Tyzd0dHoOwgh57mkKe7FsvUseV98sslwkuGI7rGJBdpGlpinYd+MM1JIG/zJOp148gFHmadBV4tyDw7nDb+lo8TWKZ+HcTxxeZLBK0lge7TiPOdp4TDsW1wy9pzg7S0qYUk4OTWrnJZU/HEnmOu2hqXcGqirV45aaaj3KK/t8NNH7kbZt4wbizH7oqOfpbdbtYInA8JZCfvknykAA9je9dHJ161YjAYwNAVW8vonDrKnY20LeltFft+pWru4lc1ZVp7srJ0VJcqS7qVBct0wJZKi5Tlskcdp2za/3NV9g5QQXKdNkY67UFmHvNV9g5YLn7mfR/Q9wXzLqen1s9EPBZYclibZ6ILKjkFR5bnYRyiIvJIREQAckQIgCIiAHksTc/RHwWWPJYm5+iPgpjuQ9jy52tSRtR30e9Un7uxQgCpt2tyRtSX3X+6pP3dig0O4K7Wz/pQ6L6HKktX1L+qqDlZDlzvaLYyeMF8O71lsN2KtxTi624ctw/pVfUNgY7TgzU8XHuaNXHwWEDlLOVzzgrB18zTmh36mCM26zsI136h/AkdvEgeAeudxa9dpbSnDWT0ivGT0X69DZsrZV6qi9lq+i3NjcKUlvxBtA2myW1o+43K6kZTUkf4s10e3QvPUXRtBJ914rZNtZR10e7M1upHMLULA2N8FZXZeU1rxDiu3Mujy6tuJbL000tTId6QlrNSSODf0VNdJjGhhs3qvJWxtoGweVOqNfNEW7v7/hu8V8N4r2sqq+V8i0i2n83i/PLbfqXihQio7rm3fl4L0Wh1zO62x40xrhjJSxzff77J6o3mSM8ae2wu1dr2GR43R4d61AznxXSYrzcr4rSW+olp/q23Nj9gY4zul47nOB07g1S/dcwqyyZUYwzmmkdBiXHsxtNiYTo+jtzAWtc3s8wF3juHrUY4FjyrvmB6TDd53aW9BznOqZj0EjnOPARy8i0ANG67v4cVdeCRjwymrmpTcow+X5VnV/bl0WFH0ZxbmM7uToqaTlrrpotl67mNyZxbR4RzcoPVYt9Q7p/V1ya/wBgIpDoHnua4gnuLluBklQx4Mx3ijJK9SnpLJJ6pWSWQ6motsztQB29G86H4R7FqjjxmVllwPV4ZswZU3nea4VMJ6eQOaeIkl9i1pBI3W93DgpKtGYVXd8o8IZv08j6jFGAJhar2wHz622vAaS7t8wh2vaHlTxqMeKU3c06bjGfy/MsarWEujy4580RbRnaS7GU03HXTXR7r03N1pK2koYy2FjQdOZWtWLKO34c2grrbrm0HB2Z9K6jrY/xIbmxugeOoF7TqD7Y9ykWrxhQT2YXiKtjdb3weVNqNfNMW7v7+vZu8VCWOsa4IzVy7q7PYcV299yG7V0BdL0MsVRGd6Mhr9CCeLf0lSeEurCq8xfI9JNJ/L4PyaaT9DuV7eLhnK5t0vHy9VoawYjsdZhjF1xw9cONRQTugc4cngexeO5wIPyrFb3epQzM1xlgyyZnRRBlVIwW67xgaGOdnAE/LqPAsUVF4X3LhN67u2jOek1pJeElo/1XkUe9tlQquK2eq6PYrLlSSqC5Uk9q6OTWwcl2qnbZFP4UNl4/+TVfu71Axd2Kd9kLV21FZtOqGqJ/+u5YLh/0p9H9D1FfMup6h2z0QWVHJYq2ehHgssOSpMtzqoIiLySEREACJ1IgCIiA4IWLufGIrKrG3BoMRUx3Iex5nbaVmloNoCO6lhEVxtsEjXdroy6J3+zfnWt4PYvQjbEy/mxVldHiC305lrrC987msGrn0zwBKB27ujX+DXLz0cHMeWO5hW+xqKpQj5aHPqRxJouaqoO6yrIcqt9bieDHgu68V9FRc7pV22nttRcaqSip/Q0zpCY4+fEN5A8Tx58V8YK510XiUIzxzLYlScdjhsDW+x4eAUx4Rxnc8X5Z27J+KSdtTU1YpZqkfiW5v3x417RpueGih4OPashZb7dMN3kXWzz9DUiKSLe5jde0tP8A2I7wFy+LcNV3RxBLnjrHPdJbG3ZXXYVMt/K9H07zueb+K48Q5gNtNtc1tksMQttDEw+YN3QPcPEgN17GBR+6NruBHNUM1DeJJPWTzKq1Hetuws4WlvChHZL/AOv13MFxWlWqSqPvKmRtYNAOS79lBiqHDuYfqdc3B1lvkRttdE/2BDuDHHwJ017HFR/qO9UyauYQNR3jqS+s4XdvOhLaS/b9Nxb1pUakai7iYMX4yumEct7llBLJM6emqzTU9S4Hz7c7740a9v4nhr2KHXQNdxIB8Qsleb3c8R3g3O7z9NU9FHDve5Y0NHz8Se8lY8njzWpwnhytKPzJc8tZY/E9zPe3TrVNH8q0XTuPpp7jc6W31Fvp7hUx0dR6anbIejl5eybyJ4Dj3KxqOvmqdfFcF2i6kIRjnlW5qNuWMlRcqSflVO8FwXr1nJGDkuWyexVaJa7P+W5hhMVvts8jnacAZC2Jv+7vmWtTWufIGN5ngvQrY6y+lwvlhLiOvgMdbfnslja4aObTMBEevwiXP8C1al9UUKEvPQyQjmSRtvbeEQWUHIL4KBukIWQHJVCW50EERFBIREQAckREAREQBfLVM3oyF9Sokbq1AR9iGhbLFI1zA5pBBBGoI7CF515/5DVmD73VYmwxRvkw/K4vfFGCTQEni0j+619i78Xkeon03ulF0rHcFHOIbKJWSNMYc1wIII1BB6iF0rK6dGWVsa9WHMeRrt5jt17SCmq3Sx/sy4YvdVNXWJ7rFVPJcYo49+mce3c4Fn6J07lB932b8wLfO4UcFDXxjk+CpDSf0ZA0hWGndUp7PHU1Wmt0Q/roOa53tVIvrE5lA6fc7N9ND/GnrGZk/m5P9ND/ABrN2kfFe6II73lzvKQ/WNzJ/Nyf6aL+NPWNzI/N2f6WL+NO0j+Je5BHm92FN7vUh+sdmR+bs/0sX8aesdmR+bs/0sX8ac8fxL3GngR5vFN7vUh+sdmQf+nZ/pYv409Y7Mj83Z/pYv4054/iXuhoR3vcULlInrHZkfm5P9LF/GuPWNzJ/Nyf6WL+NOePivdBEdbxTVSL6xmZP5uTfTQ/xrkZE5lH/p2X6aH+NR2kPFe5OSOC5Ghz37rGknuUwWjZvzAuE7RVw0NBGTxdUVIcR+iwOKnHL7Zlw1ZKqKtvzzfappDhFJHuUzT8DUl/6R07liqXVKC1eehKTeyItyByHq8ZXqmxHiekfFh6J4e2N4INeQeDG+96+yd18h1keiuHaARRRsYwNa0ABrRoAOoAdi63h+yNiZG1sYa1oAAA0AA5AKR7VR9GwahV+9unWeuxtUocpl6Vm7GF9SojboFWuYbAREQBERAcDkuURAEREAKdSIgPnnhD26aLr1xtYl3vN1XaCNVakha4cQvUZYIayRXc8PhxOjF1mpwzq4+Z+pTTUW5kmurQsbLZmE8GLYjWwY3Ahp2GePo/1Kg4Z97/AFKXjY2E+wC49Qme0C99ueeQiH7mPe0+5f3H6lL3qGz2g+ZceoTPaD5k7djkIi+5j3v9Sfcz72pd9Qme0b8yGxM9oE7djkIhOGfe0+5n3tS96hM9o35lx6hN9oPmTt2OQiL7mfe0+5n3tS96hM9oPmQ2JntB8ynt2OQiH7mj/d/qVbMMne9H+pS16gs9oFU2xMH4gTtxyEZ0uGdHDzF2a2YfDC3WNdxhszGn2CyUFuYzk0LHKtk9KBjLdaxHu+auwwwhjQAFVHCGgaBXgNAtdyyZEsHIGgREXkkIiIAiIgAREQBERAEREATmiIDgtBVBjBVxEBa6BvYFx0A7leRAWfJ29ydA3uV5EBZ6AdydA3uV5EBZ6Bvcnk7e5XkQFnoG9yeTt7leRAWfJ29yCBvYFeRAW+iA7FUGgKpEAREQBERAEREAREQAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiID/2Q==" alt="HonorRoll Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-amber-400/80 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">HonorRoll</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/40">Court of Honor Planner</span>
+          </div>
+          <p class="text-[11px] text-blue-200/80 truncate">100% Private &bull; Saved Locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="exportJsonBackup()" title="Save Ceremony Backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-900/70 hover:bg-blue-800 text-xs font-medium text-blue-50 border border-blue-700/60 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Save File</span>
+        </button>
+        <label title="Load Ceremony Backup (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-900/70 hover:bg-blue-800 text-xs font-medium text-blue-50 border border-blue-700/60 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Load File</span>
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button onclick="loadDemoCeremony()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold border border-amber-400/30 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Demo</span>
+        </button>
+        <button onclick="resetCeremony()" title="Start Blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Reset</span>
+        </button>
+        <button onclick="openInstallModal()" title="Install iOS / Android App" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">App</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Navigation Bar -->
+    <div class="bg-[#172c5e] border-t border-blue-900/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="step-tabs"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Summary KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpi-strip"></section>
+
+    <!-- Dynamic Step Content -->
+    <section id="step-content" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6"></section>
+
+    <!-- Desktop Prev / Next / PDF Footer Controls -->
+    <div class="hidden md:flex items-center justify-between pt-1">
+      <button onclick="prevStep()" id="desktop-prev-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Previous</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="generateCeremonyPDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Export Program &amp; Shop List PDF</span>
+        </button>
+        <button onclick="nextStep()" id="desktop-next-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0f1e42] hover:bg-blue-950 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40">
+          <span>Next Step</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Disclaimer & Local Storage Notice -->
+    <footer class="bg-slate-200/70 border border-slate-300/70 rounded-xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#0f1e42] shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-slate-800">Disclaimer &amp; Local Privacy:</strong> HonorRoll is an independent troop ceremony and advancement planning tool. Always verify final rank and merit badge approvals in Scoutbook Plus before purchasing patches. All ceremony rosters and notes stay 100% locally in your browser (<code class="text-[11px] bg-slate-300/60 px-1 rounded">localStorage</code>). Use <strong>Save File</strong> to share with your SPL or Advancement Chair.
+        </p>
+      </div>
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">HonorRoll v1.0</span>
+    </footer>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-2.5 mobile-bottom-bar z-30 flex items-center justify-between gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <button onclick="prevStep()" id="mobile-prev-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      <span>Prev</span>
+    </button>
+    <div class="text-center px-1 shrink-0">
+      <div class="text-[11px] font-bold text-slate-800" id="mobile-step-label">Step 1/4</div>
+    </div>
+    <button onclick="generateCeremonyPDF()" class="inline-flex items-center justify-center gap-1 py-2.5 px-3.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm">
+      <i data-lucide="file-down" class="w-4 h-4"></i>
+      <span>PDF</span>
+    </button>
+    <button onclick="nextStep()" id="mobile-next-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#0f1e42] text-white text-xs font-semibold disabled:opacity-40">
+      <span>Next</span>
+      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <!-- Install App Modal -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="data:image/jpeg;base64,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" alt="HonorRoll" class="w-9 h-9 rounded-xl object-cover" />
+          <h3 class="font-bold text-base text-slate-900">Install HonorRoll on Your Phone</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-4 h-4 text-[#0f1e42]"></i> iPhone / iPad (Safari)
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon (square with up arrow), and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="tablet-smartphone" class="w-4 h-4 text-[#0f1e42]"></i> Android (Chrome)
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Open in <strong>Chrome</strong>, tap the <strong>&#8942;</strong> menu in the top-right corner, and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#0f1e42] text-white text-sm font-semibold">Got It</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'honorroll_court_of_honor_v1';
+
+    const STEPS = [
+      { id: 0, label: 'Ceremony Info', icon: 'calendar' },
+      { id: 1, label: 'Awards & Scouts', icon: 'award' },
+      { id: 2, label: 'Scout Shop & Bags', icon: 'shopping-bag' },
+      { id: 3, label: 'MC Script & PDF', icon: 'mic' }
+    ];
+
+    const RANKS = ['None', 'Scout', 'Tenderfoot', 'Second Class', 'First Class', 'Star', 'Life', 'Eagle Palm'];
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        event: {
+          unit: '',
+          title: '',
+          date: '',
+          time: '',
+          location: '',
+          emcee: '',
+          scoutmaster: '',
+          colorGuard: '',
+          notes: ''
+        },
+        scouts: [],
+        shopChecked: {}
+      };
+    }
+
+    function demoState() {
+      return {
+        currentStep: 0,
+        event: {
+          unit: 'Troop 65',
+          title: 'Winter Court of Honor',
+          date: '2026-12-15',
+          time: '7:00 PM',
+          location: 'St. Clair Community Hall',
+          emcee: 'SPL Liam Carter',
+          scoutmaster: 'SM David Bennett',
+          colorGuard: 'Flaming Arrow Patrol',
+          notes: 'Cake & punch reception immediately following closing flags.'
+        },
+        scouts: [
+          { id: 'sc1', name: 'Ethan Patel', rank: 'Life', badges: 'First Aid, Camping, Citizenship in the Nation', special: 'Parent Pin', bagged: true },
+          { id: 'sc2', name: 'Maya Chen', rank: 'First Class', badges: 'Swimming, Kayaking', special: 'Totin\' Chip, Parent Pin', bagged: true },
+          { id: 'sc3', name: 'Noah Brooks', rank: 'Tenderfoot', badges: 'Leatherwork, Fingerprinting', special: 'Firem\'n Chit', bagged: false },
+          { id: 'sc4', name: 'Sophia Alvarez', rank: 'None', badges: 'Personal Management, Family Life, Cooking', special: '50-Miler Award', bagged: false },
+          { id: 'sc5', name: 'Lucas Meyer', rank: 'Star', badges: 'Emergency Preparedness, Environmental Science', special: 'SPL Service Patch', bagged: false }
+        ],
+        shopChecked: {
+          'rank:Life': true,
+          'badge:First Aid': true,
+          'badge:Camping': true
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          event: { ...defaultState().event, ...(parsed.event || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      renderKPIs();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function parseList(str) {
+      return String(str || '').split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function getAggregatedItems() {
+      const counts = {};
+      state.scouts.forEach(s => {
+        if (s.rank && s.rank !== 'None') {
+          const key = `rank:${s.rank}`;
+          counts[key] = counts[key] || { key, type: 'Rank Patch', name: `${s.rank} Rank`, qty: 0 };
+          counts[key].qty += 1;
+        }
+        parseList(s.badges).forEach(b => {
+          const key = `badge:${b}`;
+          counts[key] = counts[key] || { key, type: 'Merit Badge', name: b, qty: 0 };
+          counts[key].qty += 1;
+        });
+        parseList(s.special).forEach(sp => {
+          const key = `special:${sp}`;
+          counts[key] = counts[key] || { key, type: 'Special / Pin', name: sp, qty: 0 };
+          counts[key].qty += 1;
+        });
+      });
+      return Object.values(counts).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
+    }
+
+    function renderStepTabs() {
+      const container = document.getElementById('step-tabs');
+      container.innerHTML = STEPS.map(s => {
+        const active = state.currentStep === s.id;
+        return `
+          <button onclick="goToStep(${s.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-blue-100/80 hover:bg-blue-900/70'}">
+            <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>
+            <span>${s.id + 1}. ${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs() {
+      const rankCount = state.scouts.filter(s => s.rank && s.rank !== 'None').length;
+      const badgeCount = state.scouts.reduce((acc, s) => acc + parseList(s.badges).length, 0);
+      const baggedCount = state.scouts.filter(s => s.bagged).length;
+      const shopItems = getAggregatedItems();
+      const shopDone = shopItems.filter(i => state.shopChecked[i.key]).length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Scouts Honored</div>
+          <div class="mt-1 text-lg font-extrabold text-slate-900">${state.scouts.length}</div>
+          <div class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(state.event.title || 'Court of Honor')}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ranks &amp; Badges</div>
+          <div class="mt-1 text-lg font-extrabold text-[#0f1e42]">${rankCount} Ranks &bull; ${badgeCount} MBs</div>
+          <div class="text-[11px] text-slate-500 mt-1">Auto-tallied for Scout Shop</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Scout Shop List</div>
+          <div class="mt-1 text-lg font-extrabold text-amber-600">${shopDone} <span class="text-xs font-medium text-slate-500">/ ${shopItems.length} SKUs</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Purchased / in hand</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Award Bags</div>
+          <div class="mt-1 text-lg font-extrabold text-emerald-700">${baggedCount} <span class="text-xs font-medium text-slate-500">/ ${state.scouts.length} bagged</span></div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+            <div class="bg-emerald-600 h-full transition-all" style="width:${state.scouts.length ? Math.round((baggedCount / state.scouts.length) * 100) : 0}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const el = document.getElementById('step-content');
+      if (state.currentStep === 0) el.innerHTML = renderEventStep();
+      else if (state.currentStep === 1) el.innerHTML = renderScoutsStep();
+      else if (state.currentStep === 2) el.innerHTML = renderShopStep();
+      else el.innerHTML = renderScriptStep();
+
+      document.getElementById('mobile-step-label').textContent = `Step ${state.currentStep + 1}/4`;
+      document.getElementById('desktop-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('mobile-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('desktop-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      document.getElementById('mobile-next-btn').disabled = state.currentStep === STEPS.length - 1;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderEventStep() {
+      const e = state.event;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Ceremony Details &amp; Leadership</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Set the date, venue, and youth/adult presenters for your printed program and MC script.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Name / Number</label>
+              <input type="text" value="${escapeHtml(e.unit)}" oninput="updateEvent('unit', this.value)" placeholder="e.g., Troop 65" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ceremony Title</label>
+              <input type="text" value="${escapeHtml(e.title)}" oninput="updateEvent('title', this.value)" placeholder="e.g., Winter Court of Honor" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input type="date" value="${escapeHtml(e.date)}" oninput="updateEvent('date', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Start Time</label>
+              <input type="text" value="${escapeHtml(e.time)}" oninput="updateEvent('time', this.value)" placeholder="e.g., 7:00 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Location / Venue</label>
+              <input type="text" value="${escapeHtml(e.location)}" oninput="updateEvent('location', this.value)" placeholder="e.g., Community Hall" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Emcee / SPL</label>
+              <input type="text" value="${escapeHtml(e.emcee)}" oninput="updateEvent('emcee', this.value)" placeholder="Senior Patrol Leader name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Scoutmaster</label>
+              <input type="text" value="${escapeHtml(e.scoutmaster)}" oninput="updateEvent('scoutmaster', this.value)" placeholder="Scoutmaster name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Color Guard / Flag Patrol</label>
+              <input type="text" value="${escapeHtml(e.colorGuard)}" oninput="updateEvent('colorGuard', this.value)" placeholder="Patrol name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Reception / Closing Notes</label>
+              <input type="text" value="${escapeHtml(e.notes)}" oninput="updateEvent('notes', this.value)" placeholder="Refreshments, announcements..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScoutsStep() {
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Scouts, Ranks &amp; Merit Badges</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Add each Scout and their awards. Separate multiple merit badges or special awards with commas.</p>
+          </div>
+
+          <!-- Add Scout Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
+            <input id="sc-name" type="text" placeholder="Scout full name" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <select id="sc-rank" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              ${RANKS.map(r => `<option value="${r}">${r === 'None' ? 'No Rank' : r}</option>`).join('')}
+            </select>
+            <input id="sc-badges" type="text" placeholder="Merit Badges (comma-separated)" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <input id="sc-special" type="text" placeholder="Special (e.g., Parent Pin, Totin' Chip)" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <button onclick="addScout()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#0f1e42] text-white text-xs font-bold">Add</button>
+          </div>
+
+          <!-- Scout List -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">Scout</th>
+                  <th class="py-2.5 px-3 font-bold">Rank</th>
+                  <th class="py-2.5 px-3 font-bold">Merit Badges</th>
+                  <th class="py-2.5 px-3 font-bold">Special / Pins</th>
+                  <th class="py-2.5 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.scouts.length ? state.scouts.map(s => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.name)}</td>
+                    <td class="py-2.5 px-3">
+                      ${s.rank && s.rank !== 'None' ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(s.rank)}</span>` : '<span class="text-slate-400">—</span>'}
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-700">${escapeHtml(s.badges || '—')}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(s.special || '—')}</td>
+                    <td class="py-2.5 px-2 text-right">
+                      <button onclick="removeScout('${s.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                  </tr>
+                `).join('') : `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">No Scouts added yet. Add above or click Demo.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShopStep() {
+      const items = getAggregatedItems();
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">3. Scout Shop Order &amp; Award Bagging</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Auto-tallied patch quantities for the Scout Shop, plus per-Scout award bag checkoff.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Shopping List -->
+            <div class="space-y-2.5">
+              <h3 class="text-sm font-bold text-slate-800">Scout Shop Shopping List (${items.length} items)</h3>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${items.length ? items.map(i => {
+                  const checked = !!state.shopChecked[i.key];
+                  return `
+                    <label class="flex items-center justify-between px-3.5 py-2.5 bg-white hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                      <div class="flex items-center gap-2.5">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleShop('${escapeHtml(i.key)}')" class="w-4 h-4 rounded text-amber-600" />
+                        <span class="${checked ? 'line-through text-slate-400' : 'font-semibold text-slate-800'}">${escapeHtml(i.name)}</span>
+                        <span class="text-[11px] text-slate-400">(${i.type})</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800">x${i.qty}</span>
+                    </label>
+                  `;
+                }).join('') : `<div class="p-4 text-center text-xs text-slate-400 bg-white">Add Scouts and awards in Step 2 first.</div>`}
+              </div>
+            </div>
+
+            <!-- Bagging Checklist -->
+            <div class="space-y-2.5">
+              <h3 class="text-sm font-bold text-slate-800">Per-Scout Award Bagging</h3>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${state.scouts.length ? state.scouts.map(s => `
+                  <label class="flex items-center justify-between px-3.5 py-2.5 bg-white hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                    <div>
+                      <div class="font-bold text-slate-900 ${s.bagged ? 'line-through text-slate-400' : ''}">${escapeHtml(s.name)}</div>
+                      <div class="text-[11px] text-slate-500">${s.rank !== 'None' ? s.rank + ' • ' : ''}${escapeHtml(s.badges || 'No MBs')}</div>
+                    </div>
+                    <input type="checkbox" ${s.bagged ? 'checked' : ''} onchange="toggleBagged('${s.id}')" class="w-4 h-4 rounded text-emerald-600" />
+                  </label>
+                `).join('') : `<div class="p-4 text-center text-xs text-slate-400 bg-white">No Scouts on roster.</div>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScriptStep() {
+      const e = state.event;
+      const ranked = state.scouts.filter(s => s.rank && s.rank !== 'None');
+      const withBadges = state.scouts.filter(s => parseList(s.badges).length > 0);
+      const withSpecial = state.scouts.filter(s => parseList(s.special).length > 0);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. MC Script, Program Order &amp; PDF</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Ready-to-read ceremony flow for your SPL / Emcee, plus a 2-page printable PDF.</p>
+            </div>
+            <button onclick="generateCeremonyPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm self-start">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Download Program &amp; Script PDF</span>
+            </button>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/70 space-y-4 text-xs sm:text-sm text-slate-800">
+            <div class="border-b border-slate-200 pb-3">
+              <div class="font-extrabold text-base text-[#0f1e42]">${escapeHtml(e.unit || 'Troop')} — ${escapeHtml(e.title || 'Court of Honor')}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(e.date || 'Date TBD')} at ${escapeHtml(e.time || 'Time TBD')} &bull; ${escapeHtml(e.location || 'Location TBD')}</div>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-900">1. Opening &amp; Flag Ceremony</div>
+              <p class="text-slate-600 mt-0.5"><strong>${escapeHtml(e.emcee || 'Emcee/SPL')}:</strong> "Welcome families and friends to ${escapeHtml(e.unit || 'our')} ${escapeHtml(e.title || 'Court of Honor')}. Color Guard (${escapeHtml(e.colorGuard || 'Patrol')}), please present the colors. Please join in the Pledge of Allegiance, Scout Oath, and Scout Law."</p>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-900">2. Rank Advancements (${ranked.length})</div>
+              ${ranked.length ? `<ul class="list-disc pl-5 mt-1 space-y-0.5">${ranked.map(s => `<li><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.rank)}</li>`).join('')}</ul>` : `<p class="text-slate-500 italic">No rank advancements listed.</p>`}
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-900">3. Merit Badge Presentations (${withBadges.length} Scouts)</div>
+              ${withBadges.length ? `<ul class="list-disc pl-5 mt-1 space-y-0.5">${withBadges.map(s => `<li><strong>${escapeHtml(s.name)}</strong>: ${escapeHtml(s.badges)}</li>`).join('')}</ul>` : `<p class="text-slate-500 italic">No merit badges listed.</p>`}
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-900">4. Special Awards &amp; Scoutmaster Minute</div>
+              ${withSpecial.length ? `<ul class="list-disc pl-5 mt-1 space-y-0.5">${withSpecial.map(s => `<li><strong>${escapeHtml(s.name)}</strong>: ${escapeHtml(s.special)}</li>`).join('')}</ul>` : `<p class="text-slate-500 italic">No special awards listed.</p>`}
+              <p class="text-slate-600 mt-1.5"><strong>${escapeHtml(e.scoutmaster || 'Scoutmaster')}:</strong> Scoutmaster Minute, followed by retiring the colors. ${escapeHtml(e.notes || '')}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Actions
+    function updateEvent(key, val) {
+      state.event[key] = val;
+      saveState();
+    }
+
+    function addScout() {
+      const name = (document.getElementById('sc-name').value || '').trim();
+      const rank = document.getElementById('sc-rank').value;
+      const badges = (document.getElementById('sc-badges').value || '').trim();
+      const special = (document.getElementById('sc-special').value || '').trim();
+      if (!name) return showToast('Enter Scout name');
+      state.scouts.push({ id: 'sc_' + Date.now(), name, rank, badges, special, bagged: false });
+      saveState();
+      renderStepContent();
+      showToast('Scout added to ceremony');
+    }
+
+    function removeScout(id) {
+      state.scouts = state.scouts.filter(s => s.id !== id);
+      saveState();
+      renderStepContent();
+    }
+
+    function toggleShop(key) {
+      state.shopChecked[key] = !state.shopChecked[key];
+      saveState();
+      renderStepContent();
+    }
+
+    function toggleBagged(id) {
+      const sc = state.scouts.find(s => s.id === id);
+      if (sc) sc.bagged = !sc.bagged;
+      saveState();
+      renderStepContent();
+    }
+
+    function goToStep(id) {
+      state.currentStep = id;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep() { if (state.currentStep > 0) goToStep(state.currentStep - 1); }
+    function nextStep() { if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1); }
+
+    function loadDemoCeremony() {
+      state = demoState();
+      saveState();
+      renderAll();
+      showToast('Demo Court of Honor loaded');
+    }
+
+    let _resetArmed = false;
+    function resetCeremony() {
+      if (!_resetArmed) {
+        _resetArmed = true;
+        showToast('Tap Reset again within 4s to clear');
+        setTimeout(() => { _resetArmed = false; }, 4000);
+        return;
+      }
+      _resetArmed = false;
+      state = defaultState();
+      saveState();
+      renderAll();
+      showToast('Started blank ceremony');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = (state.event.title || 'honorroll-ceremony').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `${slug}-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup file saved');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          renderAll();
+          showToast('Ceremony restored');
+        } catch {
+          showToast('Invalid HonorRoll JSON backup');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    async function generateCeremonyPDF() {
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        const e = state.event;
+        const left = 44;
+        const right = 568;
+
+        // Page 1: Ceremony Program & MC Order
+        let page = pdfDoc.addPage([612, 792]);
+        let y = 748;
+        const ensureSpace = (n) => { if (y - n < 48) { page = pdfDoc.addPage([612, 792]); y = 748; } };
+        const sec = (title) => {
+          ensureSpace(26);
+          page.drawRectangle({ x: left, y: y - 4, width: right - left, height: 18, color: rgb(0.06, 0.12, 0.26) });
+          page.drawText(title, { x: left + 6, y: y + 1, size: 10, font: fontBold, color: rgb(1, 1, 1) });
+          y -= 22;
+        };
+
+        page.drawRectangle({ x: 0, y: 734, width: 612, height: 58, color: rgb(0.06, 0.12, 0.26) });
+        page.drawText(`${(e.unit || 'TROOP').toUpperCase()} — ${(e.title || 'COURT OF HONOR').toUpperCase()}`, { x: left, y: 760, size: 15, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText(`${e.date || 'Date TBD'}  |  ${e.time || 'Time TBD'}  |  ${e.location || 'Location TBD'}`, { x: left, y: 742, size: 9.5, font: fontReg, color: rgb(0.98, 0.8, 0.3) });
+        y = 710;
+
+        page.drawText(`Emcee / SPL: ${e.emcee || '—'}   |   Scoutmaster: ${e.scoutmaster || '—'}   |   Color Guard: ${e.colorGuard || '—'}`, { x: left, y, size: 9, font: fontReg });
+        y -= 20;
+
+        const ranked = state.scouts.filter(s => s.rank && s.rank !== 'None');
+        sec(`RANK ADVANCEMENTS (${ranked.length})`);
+        if (ranked.length) {
+          ranked.forEach(s => { ensureSpace(14); page.drawText(`• ${s.name} — ${s.rank}`, { x: left + 4, y, size: 9.5, font: fontBold }); y -= 14; });
+        } else { page.drawText('None listed.', { x: left, y, size: 9, font: fontReg }); y -= 14; }
+        y -= 8;
+
+        const withBadges = state.scouts.filter(s => parseList(s.badges).length > 0);
+        sec(`MERIT BADGE PRESENTATIONS (${withBadges.length} SCOUTS)`);
+        if (withBadges.length) {
+          withBadges.forEach(s => { ensureSpace(14); page.drawText(`• ${s.name}: ${s.badges.slice(0, 75)}`, { x: left + 4, y, size: 9, font: fontReg }); y -= 13; });
+        } else { page.drawText('None listed.', { x: left, y, size: 9, font: fontReg }); y -= 14; }
+        y -= 8;
+
+        const withSpecial = state.scouts.filter(s => parseList(s.special).length > 0);
+        sec(`SPECIAL AWARDS & PINS (${withSpecial.length})`);
+        if (withSpecial.length) {
+          withSpecial.forEach(s => { ensureSpace(14); page.drawText(`• ${s.name}: ${s.special.slice(0, 75)}`, { x: left + 4, y, size: 9, font: fontReg }); y -= 13; });
+        } else { page.drawText('None listed.', { x: left, y, size: 9, font: fontReg }); y -= 14; }
+        y -= 10;
+
+        if (e.notes) { ensureSpace(16); page.drawText(`Closing / Reception: ${e.notes.slice(0, 95)}`, { x: left, y, size: 9, font: fontReg }); }
+
+        // Page 2: Scout Shop Shopping List
+        page = pdfDoc.addPage([612, 792]);
+        y = 748;
+        sec('ADVANCEMENT CHAIR — SCOUT SHOP ORDER & BAGGING SHEET');
+        const items = getAggregatedItems();
+        if (items.length) {
+          items.forEach(i => {
+            ensureSpace(14);
+            const mark = state.shopChecked[i.key] ? '[X]' : '[ ]';
+            page.drawText(`${mark} x${i.qty}  ${i.name} (${i.type})`, { x: left + 4, y, size: 9, font: fontReg });
+            y -= 13;
+          });
+        } else {
+          page.drawText('No items to purchase.', { x: left, y, size: 9, font: fontReg });
+        }
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const fileName = `${(e.title || 'honorroll-ceremony').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`;
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'HonorRoll Court of Honor PDF' });
+            showToast('PDF shared');
+            return;
+          } catch {}
+        }
+
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+        }
+        showToast('Ceremony PDF ready');
+      } catch (err) {
+        showToast('PDF error: ' + err.message);
+      }
+    }
+
+    function renderAll() {
+      renderStepTabs();
+      renderKPIs();
+      renderStepContent();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "HonorRoll \u2014 Court of Honor & Ceremony Planner",
+  "short_name": "HonorRoll",
+  "description": "Plan Scouting Courts of Honor, track rank & merit badge awards, auto-build Scout Shop badge shopping lists, MC scripts, and printable ceremony PDFs.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1e42",
+  "theme_color": "#0f1e42",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
